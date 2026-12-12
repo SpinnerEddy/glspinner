@@ -2,6 +2,7 @@
 
 > 他の`.claude/rules/`ファイルが「既存コードがどう書かれているか（規約）」を記録するのに対し、このファイルは「なぜそう作るのか／これから何を基準に設計判断するか」を記録する。`glspinner-design`/`glspinner-review`/`glspinner-ideation`は、ファミリー別ファイルより先にこのファイルで方向性を確認すること。
 > 初版: 2026-12-07。src/全体の読み直しと、Notion「glspinner改良タスク」「🔧 技術課題」DBの棚卸しを元に作成。
+> 2026-12-12: `main`の`f33d629`（`LitMaterial`統一・`SpotLightNode`追加まで）の`src/`に追随。
 
 ## 1. 目指すライブラリ像
 
@@ -12,6 +13,8 @@
 | G3 | **デモシーン（64KBイントロ）に使える** | 使わない機能がバンドルに入らない（tree-shakeできる）こと。外部アセットに依存せずメモリ上で生成できること。音（シェーダーオーディオ）と映像が同一タイムラインで同期すること |
 | G4 | **ライティング、シャドウマップ、ディファード、パーティクル、流体などが書ける** | 1フレーム内で「別カメラ・別シェーダー・別出力先」のパスを複数宣言できること。浮動小数点RT・MRT・深度テクスチャ・GPGPU（ping-pong/Transform Feedback）が一級市民であること |
 | G5 | （横断）**作者自身が理解しながら育てる練習用ツール** | 抽象化は「理解できる薄さ」を保つ。ブラックボックスな自動化より、明示的に組み立てられる低レベルAPIを先に作り、その上に糖衣を被せる |
+
+**表現上の必須技法**（2026-12-08にユーザーが明言）: **Object Space Raymarching・パストレーシング・ボリューメトリック**。ロードマップの優先度はこの3つを基準にする。3つに共通する前提は「深度テクスチャ（メッシュとの前後合成）」「浮動小数点RT（サンプル・光の蓄積）」「ping-pong蓄積（GPGPU）」で、Object Space Raymarchingはさらにバウンディング形状の`modelMatrix`逆行列・カメラ位置をマテリアルへ渡す経路を要する（`LitMaterial.setUniform()`が`invMatrix`/`eyeDirection`を自己計算しているのと同じ流れで書ける）。
 
 ## 2. 現在コードに宿っている設計原則（暗黙→明文化）
 
@@ -46,13 +49,14 @@
 詳細な一覧と優先度は会話でまとめたレビュー（Claude Artifact「glspinner 設計レビュー」）を参照。ここには**設計判断に効く構造的なもの**のみ記録する。
 
 1. **ジオメトリが固定レイアウト**（G1）: `GeometryBuffer`はposition/color/normal/uvの固定順インターリーブ、各具象クラスが`setUpBuffers()`をコピペし、属性ロケーションを**マテリアルから受け取って**VAOに焼き込む。→ 任意属性・インスタンス属性・動的更新ができず、同じジオメトリを別シェーダーで描くとロケーション不一致が起き得る。インデックスが`Int16Array`（符号付き）で**32,767頂点が上限**。
-2. **1マテリアル = 1シェーダープログラム固定**（G4）: シャドウ（深度のみ）、ディファード（G-buffer書き込み）、ID描画など「同じメッシュをパスごとに別シェーダーで描く」概念が無い。カメラも`RendererContext`に1つだけで、ライト視点パスが書けない。
+2. **1マテリアル = 1シェーダープログラム固定**（G4）: シャドウ（深度のみ）、ディファード（G-buffer書き込み）、ID描画など「同じメッシュをパスごとに別シェーダーで描く」概念が無い。カメラも`RendererContext`に1つだけで、ライト視点パスが書けない。現状`PhongMaterial`/`GouraudMaterial`はどちらも中身が空のクラスで、共通の中間抽象クラス`LitMaterial`を継承し、違いは`MaterialFactory`で渡すシェーダーキー（`phongLighting`/`gouraudLighting`）だけになっている——つまり「シェーダーのバリアント」をクラスの違いで表している状態で、バリアント機構（§4-4）が入ればこの2クラスは1つのマテリアル＋バリアント指定にまとめられる。
 3. **描画パスの記述場所が無い**（G4）: `design/render-graph.md`で提案済み。ping-pongハードコード、手動RT確保、未配線の`RenderTag`はすべてこの症状。
 4. **GLステートが各`Mesh.draw()`に散在**（G4）: 深度/ブレンド/カリングをメッシュが毎回直接`gl.enable`する。透明物ソートやパス単位のステート指定ができない。
 5. **シェーダーの部品化手段が無い**（G1/G3）: `#include`相当が無く、`GlobalUniforms`は14ファイルにコピー。ノイズ関数ライブラリ・ライトUBO・関数合成をやるには前提になる。
 6. **フレームワークが定型を肩代わりしていない**（G2）: ノード`update()`の走査、ライト収集、`updateGlobalUniformValues`/`bindGlobalUniforms`、リサイズ追従をアプリの`update()`/`draw()`が毎回書いている（`examples/sample.ts`）。
 7. **全部入りの起動**（G3）: `BaseApplication`のコンストラクタが`AudioContext`/`InputHub`/全Loaderを無条件生成し、`loadCommonShaders()`が全シェーダーをバンドル・コンパイルする。canvas idも`'webgl-canvas'`固定。静的シングルトン（`MaterialFactory`等）もtree-shakeと複数インスタンスを阻む。
 8. **GPGPU向けリソースが未整備**（G4）: 浮動小数点テクスチャのアップロード経路（DataTexture）が無く、`CustomRenderTarget`は`EXT_color_buffer_float`の確認なしに`RGBA16F`を使い、`NORMAL`アタッチメントはWebGL2で描画不可な`RGB16F`を使っている。
+9. **ライトの受け渡しが描画ごと・名前ごと**（G4/§4-5）: `LitMaterial.setUniform()`がメッシュを1つ描くたびに、ライト種別ごとの`filter`配列生成、`directionalLights[i].direction`のような**uniform名の文字列生成→`Map`検索**、`new ShaderUniformValue`・`toVector4()`を行う。コストが「メッシュ数×ライト数」に比例する。ライト上限もTS側（`LightConstants.ts`の`MAX_DIRECTIONAL_LIGHTS`/`MAX_POINT_LIGHTS`=8、Spot用の定数は無い）とGLSL側（`phongLighting.frag`/`gouraudLighting.vert`の`#define MAX_*_LIGHTS`）に二重定義されている。また種別ごとのライトが0個のときは早期returnで`*LightCounts`を更新しないため、前フレームまでの値がプログラムに残る（ライトを動的に削除すると残像が出得る）。→ ライトのUBO化（フレーム1回の転送）で、コスト・二重定義・状態残りをまとめて解消する方向。
 
 ## 4. これからの設計判断の基準
 
@@ -127,16 +131,23 @@
 - `design/render-graph.md` — §4-4の土台となる提案
 - `design/canvas-size-single-source.md` — G2（`createCanvas()`相当API）の提案
 
-## 7. 既知のルール文書の陳腐化（2026-12-07時点で確認、未修正）
+## 7. 既知のルール文書の陳腐化（2026-12-12時点で確認、未修正）
 
 次回`glspinner-conventions`で反映すること。
 
 - `geometry.md`: 「`Box`は未実装」→ `Box.ts`は実装済み（uv込み、`examples/sample.ts`で使用中）。
-- `material.md` / `general.md`: 「`LightFactory`は空ファイル」→ `LightFactory.light()`実装済み。`PhongMaterial`の説明が`context.getLights().at(0)`の単一ライト前提だが、現在は複数Directional/Point＋Ambient合算に対応。
-- `node.md`: `AmbientLightNode`が構成一覧に無い。
+- `material.md`:
+  - 構成一覧に中間抽象クラス`LitMaterial`が無い。現在は`BaseMaterial`→`LitMaterial`（abstract）→`PhongMaterial`/`GouraudMaterial`（いずれも中身が空）の3段構成（`application.md`の`BaseApplication`→`RecordingApplication`と同種の中間抽象層）。
+  - 「`PhongMaterial`の自己完結化」節は`context.getLights().at(0)`の単一ライト前提で書かれているが、現在は`LitMaterial`がDirectional/Point/Spot各最大8灯＋Ambient合算を構造体配列uniformで送る。`shininess`をコンストラクタ引数＋`setShininess()`で持つ。
+  - 「`GouraudMaterial`はライトをコンストラクタ引数＋setterで保持する（意図的な保留）」→ 解消済み。`GouraudMaterial`も`LitMaterial`経由で`context.getLights()`を使い、`MaterialFactory.gouraudMaterial(shininess)`のシグネチャに変わった。
+  - 「`LightFactory`は空ファイル」→ `LightFactory.light()`実装済み（`general.md`・`.claude/CLAUDE.md`「気づきにくい挙動」にも同じ古い記述がある）。
+- `node.md`: 構成一覧に`AmbientLightNode`/`SpotLightNode`が無い。`SpotLightNode`は`Transform.getForwardVector()`（基準前方向`(0,0,-1)`を回転）で向きを、`innerConeAngle`/`outerConeAngle`でコーンを表す。`LightNode`は`update()`/`draw()`で子ノードへ中継する実装を持つ。
+- `node.md`（`Transform`節）: `getRotation()`/`getForwardVector()`が追加され、`Transform`のメソッドから`public`修飾子が外れた（`general.md`「未解決・揺れがある事項」2番の`public`明示/省略の揺れに関係）。
+- `shader.md`: `phongLighting.frag`/`gouraudLighting.vert`が`PointLight`/`DirectionalLight`/`SpotLight`構造体と`#define MAX_*_LIGHTS 8`による複数ライト対応になったことが未反映。
 - `pipeline.md`: 「`setLights()`の呼び出し元が存在しない」→ `examples/sample.ts`の`update()`から呼ばれている（ライブラリ側からは依然無い）。
 
 ## 変更履歴
 
 - 2026-12-07: 初版作成。
 - 2026-12-08: 「5. 参考にする既存設計」を追加（現在の形を名前付きアーキテクチャ・パターンで整理、レンダリングライブラリの設計思想を軸ごとに比較、目標レイヤー構成）。以降の節番号を繰り下げ。
+- 2026-12-12: 最新`main`（`LitMaterial`統一・複数ライト対応・`SpotLightNode`追加）に追随。§1に表現上の必須技法、§3-2に`LitMaterial`によるバリアントのクラス表現、§3-9（ライトの受け渡しが描画ごと・名前ごと）を追加し、§7の陳腐化リストを更新。
