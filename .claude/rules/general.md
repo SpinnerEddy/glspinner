@@ -54,6 +54,7 @@ glspinnerには`glspinner-linter`スキルにより`eslint.config.mjs`（ESLint�
 
 対象クラスの接頭辞・接尾辞に応じて該当ファイルを読む。一覧の追加・変更は`glspinner-conventions`スキルが担当する。
 
+- `design-philosophy.md` — （ファミリーではなく横断）目指すライブラリ像・設計原則・今後の設計判断基準。設計系の作業ではまずこれを読む
 - `operation-base.md` — `XxxOperation`+`BaseXxx`二層構造のメタパターン、Factory/Loaderとの使い分け、標準形から外れる小規模ファミリー（Scene/Light）
 - `application.md` — `~Application`（`BaseApplication`/`RecordingApplication`の2段中間抽象クラス）
 - `clock.md` — `~Clock`（`ClockOperation`→`Clock`という`BaseClock`ではない命名の抽象クラス）
