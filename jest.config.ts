@@ -1,5 +1,6 @@
-import { JestConfigWithTsJest } from 'ts-jest';
-import { defaults as tsjPreset } from 'ts-jest/presets';
+import { createDefaultPreset, JestConfigWithTsJest } from 'ts-jest';
+
+const tsjPreset = createDefaultPreset();
 
 const jestConfig: JestConfigWithTsJest = {
     preset: 'ts-jest',
