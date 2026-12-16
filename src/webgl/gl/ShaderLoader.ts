@@ -1,12 +1,19 @@
+import { ShaderDefines, ShaderPreprocessor } from './ShaderPreprocessor';
 import { ShaderProgram } from './ShaderProgram';
 
 export class ShaderLoader {
     private gl: WebGL2RenderingContext;
     private shaderProgramCache: Map<string, ShaderProgram> = new Map();
     private shaderProgramKey: Set<string> = new Set();
+    private shaderChunks: Map<string, string> = new Map();
 
     constructor(gl: WebGL2RenderingContext) {
         this.gl = gl;
+        this.loadCommonChunks();
+    }
+
+    public registerShaderChunk(name: string, source: string): void {
+        this.shaderChunks.set(name, source);
     }
 
     public getShaderProgram(key: string): ShaderProgram {
@@ -17,18 +24,18 @@ export class ShaderLoader {
         return this.shaderProgramCache.get(key)!;
     }
 
-    public async loadShaderFromPath(vertShaderPath: string, fragShaderPath: string, varyings: string[] = []): Promise<void> {
+    public async loadShaderFromPath(vertShaderPath: string, fragShaderPath: string, varyings: string[] = [], defines: ShaderDefines = {}): Promise<void> {
         const vertShaderSource = await this.loadShader(vertShaderPath);
         const fragShaderSource = await this.loadShader(fragShaderPath);
         const shaderKey = fragShaderPath.split('/').pop()?.split('.').shift() as string;
 
-        const program = new ShaderProgram(this.gl, vertShaderSource, fragShaderSource, varyings);
+        const program = this.createShaderProgram(vertShaderSource, fragShaderSource, varyings, defines);
         this.shaderProgramCache.set(shaderKey, program);
         this.shaderProgramKey.add(shaderKey);
     }
 
-    public async loadShaderFromSource(shaderKey: string, vertShaderSource: string, fragShaderSource: string, varyings: string[] = []): Promise<void> {
-        const program = new ShaderProgram(this.gl, vertShaderSource, fragShaderSource, varyings);
+    public async loadShaderFromSource(shaderKey: string, vertShaderSource: string, fragShaderSource: string, varyings: string[] = [], defines: ShaderDefines = {}): Promise<void> {
+        const program = this.createShaderProgram(vertShaderSource, fragShaderSource, varyings, defines);
         this.shaderProgramCache.set(shaderKey, program);
         this.shaderProgramKey.add(shaderKey);
     }
@@ -60,7 +67,7 @@ export class ShaderLoader {
             if (!vertexShaderSource || !fragmentShaderSource) {
                 continue;
             }
-            const program = new ShaderProgram(this.gl, vertexShaderSource, fragmentShaderSource);
+            const program = this.createShaderProgram(vertexShaderSource, fragmentShaderSource);
             this.shaderProgramCache.set(key, program);
         }
     }
@@ -74,6 +81,21 @@ export class ShaderLoader {
             console.error(error);
             throw new Error('Cannot load shader!!');
         }
+    }
+
+    private createShaderProgram(vertShaderSource: string, fragShaderSource: string, varyings: string[] = [], defines: ShaderDefines = {}): ShaderProgram {
+        const vert = ShaderPreprocessor.process(vertShaderSource, this.shaderChunks, defines);
+        const frag = ShaderPreprocessor.process(fragShaderSource, this.shaderChunks, defines);
+        return new ShaderProgram(this.gl, vert, frag, varyings);
+    }
+
+    private loadCommonChunks(): void {
+        const chunkFiles = import.meta.glob('@webgl/shader/chunk/*.glsl', { query: '?raw', eager: true });
+
+        Object.entries(chunkFiles).forEach(([filePath, module]) => {
+            const content = (module as { default: string }).default;
+            this.registerShaderChunk(this.extractShaderKey(filePath), content);
+        });
     }
 
     private extractShaderKey(filePath: string): string {
