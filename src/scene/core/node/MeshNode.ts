@@ -13,7 +13,7 @@ export class MeshNode extends SceneNode {
     }
 
     public update(): void {
-        this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix());
+        this.transform.updateMatrix(this.parent?.getTransform());
     }
 
     public draw(gl: WebGL2RenderingContext, context: RendererContext): void {

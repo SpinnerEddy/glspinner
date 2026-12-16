@@ -14,6 +14,10 @@ export class Transform {
     private worldMatrix: Matrix44;
     private isRequiredRecalculation: boolean;
 
+    private worldVersion: number;
+    private lastParent: Transform | undefined;
+    private lastParentVersion: number;
+
     constructor() {
         this.position = new Vector3(0, 0, 0);
         this.scale = new Vector3(1, 1, 1);
@@ -23,15 +27,26 @@ export class Transform {
         this.worldMatrix = MatrixCalculator.identity44();
 
         this.isRequiredRecalculation = false;
+
+        this.worldVersion = 0;
+        this.lastParent = undefined;
+        this.lastParentVersion = 0;
     }
 
-    updateMatrix(parentMatrix: Matrix44 | undefined = undefined): void {
-        if (!this.isRequiredRecalculation) return;
+    updateMatrix(parent: Transform | undefined = undefined): void {
+        const parentVersion = parent?.worldVersion ?? 0;
+        const isParentChanged = this.lastParent !== parent || this.lastParentVersion !== parentVersion;
+        if (!this.isRequiredRecalculation && !isParentChanged) return;
 
-        this.calculateLocalMatrix();
-        this.calculateWorldMatrix(parentMatrix);
+        if (this.isRequiredRecalculation) {
+            this.calculateLocalMatrix();
+        }
+        this.calculateWorldMatrix(parent?.worldMatrix);
 
         this.isRequiredRecalculation = false;
+        this.lastParent = parent;
+        this.lastParentVersion = parentVersion;
+        this.worldVersion++;
     }
 
     getWorldMatrix(): Matrix44 {

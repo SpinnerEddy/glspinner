@@ -3,7 +3,7 @@ import { SceneNode } from './SceneNode';
 
 export class EmptyNode extends SceneNode {
     public update(): void {
-        this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix());
+        this.transform.updateMatrix(this.parent?.getTransform());
 
         for (const child of this.children) {
             child.update();

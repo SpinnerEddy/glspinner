@@ -22,7 +22,7 @@
 
 ## `Transform`（周辺クラス）
 
-`Transform`（`src/scene/transform/Transform.ts`）は`SceneNode`が1つずつ保持する位置・回転・スケールと、それらから導出するワールド行列を管理する。`update()`は各ノードで`this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix())`を呼び、親のワールド行列を使って自身のワールド行列を再計算する。`isRequiredRecalculation`フラグで無駄な行列計算をスキップする（`setPosition`/`setScale`/`setRotation`のいずれかが呼ばれたときのみ再計算）。`Transform`は`getXxx()`/`setXxx()`のメソッド形式のアクセサを使う（`vector-matrix.md`で触れた`Vector2`等のアクセサ形式とは異なる。`general.md`「未解決・揺れがある事項」6番参照）。
+`Transform`（`src/scene/transform/Transform.ts`）は`SceneNode`が1つずつ保持する位置・回転・スケールと、それらから導出するワールド行列を管理する。`update()`は各ノードで`this.transform.updateMatrix(this.parent?.getTransform())`を呼び、親のワールド行列を使って自身のワールド行列を再計算する。再計算するのは、自身の`setPosition`/`setScale`/`setRotation`が呼ばれたとき（`isRequiredRecalculation`）、親のワールド行列が更新されたとき（`worldVersion`の比較）、親が付け替えられたとき（`lastParent`の比較）のいずれか。親→子の順で`update()`される前提。`Transform`は`getXxx()`/`setXxx()`のメソッド形式のアクセサを使う（`vector-matrix.md`で触れた`Vector2`等のアクセサ形式とは異なる。`general.md`「未解決・揺れがある事項」6番参照）。
 
 ## `Camera`（周辺クラス、シーングラフには属さない）
 
@@ -51,7 +51,7 @@ export abstract class SceneNode {
 }
 ```
 
-親子操作（`addChild`/`removeChild`/`setParent`）・ID生成（`SceneGraphNodeIdGenerator.generateId(className.name)`をコンストラクタで自動呼び出し）・`shouldDraw()`（`RenderTag`とアクティブタグの突き合わせ）はここに共通実装がある。具象クラスが書くのは`update()`（`this.transform.updateMatrix(親のワールド行列)`が定型）と`draw()`のみ。
+親子操作（`addChild`/`removeChild`/`setParent`）・ID生成（`SceneGraphNodeIdGenerator.generateId(className.name)`をコンストラクタで自動呼び出し）・`shouldDraw()`（`RenderTag`とアクティブタグの突き合わせ）はここに共通実装がある。具象クラスが書くのは`update()`（`this.transform.updateMatrix(親のTransform)`が定型）と`draw()`のみ。
 
 ## `SceneNode.ts`自体の等価比較演算子について
 
