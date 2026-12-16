@@ -35,6 +35,7 @@ export * from './math/ValueConstants';
 // WebGL
 export * from './webgl/gl/WebGLUtility';
 export * from './webgl/gl/ShaderLoader';
+export * from './webgl/gl/ShaderPreprocessor';
 export * from './webgl/gl/ShaderProgram';
 export * from './webgl/gl/uniform/ShaderUniformValue';
 export * from './webgl/gl/uniform/ShaderUniform';
