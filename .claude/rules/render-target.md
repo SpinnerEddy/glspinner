@@ -6,7 +6,7 @@
 
 - `RenderTargetOperation`（インターフェース）
 - `RenderTarget`（標準的な単一カラーテクスチャFBO。**`Base`接頭辞を持たないが具象クラス**、他ファミリーの`BaseXxx`に近い基本形という位置づけ）
-- `CustomRenderTarget`（`AttachmentType`—COLOR/ID/NORMAL/EMISSIVE/DEPTH/DEPTH_TEXTURE/STENCIL/DEPTH_STENCIL—を任意組み合わせでアタッチできるMRT対応版。G-buffer的な用途を想定した拡張ポイントだが、現状のパイプラインでは未活用）
+- `CustomRenderTarget`（`AttachmentType`—COLOR/ID/NORMAL/EMISSIVE/DEPTH/DEPTH_TEXTURE/STENCIL/DEPTH_STENCIL—を任意組み合わせでアタッチできるMRT対応版。G-buffer的な用途を想定した拡張ポイントだが、現状のパイプラインでは未活用）。`NORMAL`/`EMISSIVE`は`RGBA16F`で、作成時に`EXT_color_buffer_float`を有効化し、使えなければ例外を投げる（`RGB16F`はWebGL2で描画先にできない）
 - `ScreenRenderTarget`（フレームバッファ`null`＝画面を表すダミー実装。テクスチャ取得系メソッドは例外を投げる）
 - `PingPongRenderTarget`（**`RenderTargetOperation`を実装しない**。2枚の`RenderTargetOperation`を`read`/`write`として持ち`swap()`で入れ替えるラッパー。`getColorTexture`/`getDepthTexture`/`resize`/`dispose`など一部メソッドは同名で生えているが、インターフェースとしての契約はない）
 

@@ -136,6 +136,10 @@ export class CustomRenderTarget implements RenderTargetOperation {
                 gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.depthTexture, 0);
                 break;
             default: {
+                if (config.type === AttachmentType.NORMAL || config.type === AttachmentType.EMISSIVE) {
+                    this.requireFloatColorBuffer(gl);
+                }
+
                 const colorTexture = gl.createTexture();
                 gl.bindTexture(gl.TEXTURE_2D, colorTexture);
 
@@ -157,6 +161,13 @@ export class CustomRenderTarget implements RenderTargetOperation {
         }
     }
 
+    private requireFloatColorBuffer(gl: WebGL2RenderingContext): void {
+        // WebGL2では浮動小数点テクスチャへの描画に拡張の有効化が要る（getExtensionの呼び出しが有効化を兼ねる）
+        if (gl.getExtension('EXT_color_buffer_float') === null) {
+            throw new Error('EXT_color_buffer_float is not supported!');
+        }
+    }
+
     private getColorTextureSettingByAttachmentType(gl: WebGL2RenderingContext, type: AttachmentType) {
         let internalFormat = -1;
         let format = -1;
@@ -173,8 +184,8 @@ export class CustomRenderTarget implements RenderTargetOperation {
                 texNumberType = gl.UNSIGNED_BYTE;
                 break;
             case AttachmentType.NORMAL:
-                internalFormat = gl.RGB16F;
-                format = gl.RGB;
+                internalFormat = gl.RGBA16F;
+                format = gl.RGBA;
                 texNumberType = gl.HALF_FLOAT;
                 break;
             case AttachmentType.EMISSIVE:
