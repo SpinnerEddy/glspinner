@@ -75,6 +75,16 @@ void main(void){
 - `void main(void){`（`(void)`を明記し、`)`と`{`の間に空白を入れない）
 - brace styleはK&R（開き括弧は同じ行）
 
+## 共通チャンクと前処理（`#include` / `#define`）
+
+2026-12に`ShaderPreprocessor`（`src/webgl/gl/ShaderPreprocessor.ts`）を導入し、`GlobalUniforms`ブロックの定義は`src/webgl/shader/chunk/globals.glsl`の1箇所になった。各シェーダーは`#include "globals"`と書く（本ファイル内で「ブロックの完全一致コピー」と書いている箇所・コード例は、この1行に置き換わっている）。
+
+- `src/webgl/shader/chunk/*.glsl`は`ShaderLoader`が自動で登録する。ファイル名（拡張子抜き）がチャンク名になる
+- 利用者側のチャンクは`shaderLoader.registerShaderChunk(name, source)`で足せる
+- 同じチャンクは1シェーダーにつき1回だけ展開される（チャンク同士が同じチャンクをincludeしてもよい）
+- `#define`は`loadShaderFromSource`/`loadShaderFromPath`の末尾の引数`defines`で渡し、`#version`の直後に入る
+- `import x from './foo.frag'`は`vite-plugin-glsl`が先に`#include`を**ファイルパスとして**解決しようとするため、チャンクを使うシェーダーは`'./foo.frag?raw'`でimportする
+
 ## 命名規則
 
 - **attribute**: `aXxx`接頭辞（`aPosition`, `aColor`, `aUv`, `aNormal`）
@@ -134,3 +144,4 @@ void main(void){
 ## 変更履歴
 
 - 2026-07-25: 「Material/Mesh Uniform受け渡し方式の統一リファクタ」（Notionタスク②）を反映。`gouraudLighting.vert`/`phongLighting.vert`が`GlobalUniforms`ブロックを採用し`mvpMatrix`個別uniformが削除されたことで、「揺れ・例外」節にあった「`GlobalUniforms`を使わない構造的な例外」を解消済みとして整理し、関連箇所（「共通テンプレート」節、「コード側の要件」節、「他ファミリーとの関係」節）を更新した。
+- 2026-12-17: `ShaderPreprocessor`の導入（`#include`/`#define`）に伴い「共通チャンクと前処理」節を追加した。

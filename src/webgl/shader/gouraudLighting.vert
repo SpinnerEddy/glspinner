@@ -5,12 +5,7 @@ precision highp float;
 #define MAX_DIRECTIONAL_LIGHTS 8
 #define MAX_SPOT_LIGHTS 8
 
-layout(std140) uniform GlobalUniforms { // binding = 0 を削除
-    mat4 viewMatrix;
-    mat4 projectionMatrix;
-    float time;
-    vec2 resolution;
-};
+#include "globals"
 
 struct PointLight {
     vec3 position;
