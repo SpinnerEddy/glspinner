@@ -14,8 +14,7 @@ export class RGBShiftMaterial extends BaseMaterial {
         this.shiftOffset = shiftOffset;
     }
 
-    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, transform: Transform): void {
-        this.shaderProgram.setUniform(gl, 'modelMatrix', new ShaderUniformValue(transform.getWorldMatrix()));
+    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, _transform: Transform): void {
         this.shaderProgram.setUniform(gl, 'shiftOffset', new ShaderUniformValue(this.shiftOffset));
         this.shaderProgram.setUniform(gl, 'tex', new ShaderUniformValue(TextureSlot.CURRENT_FRAME, 'int'));
     }
