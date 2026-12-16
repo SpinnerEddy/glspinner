@@ -5,8 +5,11 @@ import { Transform } from '../transform/Transform';
 import { BaseMesh } from './BaseMesh';
 
 export class UnlitMesh extends BaseMesh {
-    constructor(geometry: GeometryOperation, material: MaterialOperation) {
+    private useDepthTest: boolean;
+
+    constructor(geometry: GeometryOperation, material: MaterialOperation, useDepthTest: boolean = true) {
         super(geometry, material);
+        this.useDepthTest = useDepthTest;
     }
 
     updateUniforms(gl: WebGL2RenderingContext, context: RendererContext, transform: Transform): void {
@@ -14,8 +17,12 @@ export class UnlitMesh extends BaseMesh {
     }
 
     draw(gl: WebGL2RenderingContext): void {
-        gl.enable(gl.DEPTH_TEST);
-        gl.depthFunc(gl.LEQUAL);
+        if (this.useDepthTest) {
+            gl.enable(gl.DEPTH_TEST);
+            gl.depthFunc(gl.LEQUAL);
+        } else {
+            gl.disable(gl.DEPTH_TEST);
+        }
         gl.disable(gl.CULL_FACE);
 
         this.geometry.bind();

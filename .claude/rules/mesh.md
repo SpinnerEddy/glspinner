@@ -37,7 +37,7 @@ updateUniforms(gl: WebGL2RenderingContext, context: RendererContext, transform: 
 以前は`SimpleMesh`だけ`updateMaterialParams()`という追加メソッドで`PhongMaterial`固有の値を設定していたため他の3クラスと形が異なっていたが、その責務が`PhongMaterial`自身に移った（`material.md`参照）ことで、`SimpleMesh`も他の3クラスと構造上区別がつかなくなった。差異があるのは`draw()`側のみ:
 
 - **`SimpleMesh`**: Phongライティング等、通常の3Dオブジェクト用。`draw()`は`geometry.bind() → gl.drawElements(TRIANGLES) → geometry.unbind() → material.cleanup()`という定型。
-- **`UnlitMesh`**: ライティングなし。深度テスト有効・カリング無効を明示（ポストエフェクトのフルスクリーンプレーン描画にも使われる。`pass.md`の`BaseShaderPass`参照）。
+- **`UnlitMesh`**: ライティングなし。深度テスト有効・カリング無効を明示（第3引数`useDepthTest`を`false`にすると深度テストも深度書き込みもしない。ポストエフェクトのフルスクリーンプレーン描画がこの形で使う。`pass.md`の`BaseShaderPass`参照）。
 - **`TextMesh`**: `TextQuad`ジオメトリ専用。アルファブレンド有効・深度テスト無効（常に手前に表示）。
 - **`FullScreenQuadMesh`**: `draw()`に`material.cleanup()`呼び出しすら無い最小構成（フラグメントシェーダキャンバス用）。
 

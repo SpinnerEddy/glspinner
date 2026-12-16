@@ -53,7 +53,11 @@ export class CustomRenderTarget implements RenderTargetOperation {
     }
 
     getDepthTexture(): WebGLTexture {
-        return this.depthTexture!;
+        if (!this.depthTexture) {
+            throw new Error('Depth texture not attached. Specify AttachmentType.DEPTH_TEXTURE.');
+        }
+
+        return this.depthTexture;
     }
 
     getSize(): [number, number] {

@@ -22,7 +22,8 @@ export abstract class BaseShaderPass implements ShaderPassOperation {
             aUv: material.getAttribute(gl, 'aUv'),
         };
         planeGeometry.setUpBuffers(gl, planeAttributes);
-        const planeMesh = new UnlitMesh(planeGeometry, material);
+        // 出力先RTの深度はシーン描画の結果なので、フルスクリーン描画では参照も上書きもしない
+        const planeMesh = new UnlitMesh(planeGeometry, material, false);
         this.plane = new MeshNode(planeMesh);
     }
 
