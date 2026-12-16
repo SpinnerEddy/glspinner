@@ -10,8 +10,7 @@ export class FrameBufferTexturedMaterial extends BaseMaterial {
         super(shaderProgram);
     }
 
-    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, transform: Transform): void {
-        this.shaderProgram.setUniform(gl, 'modelMatrix', new ShaderUniformValue(transform.getWorldMatrix()));
+    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, _transform: Transform): void {
         this.shaderProgram.setUniform(gl, 'tex', new ShaderUniformValue(TextureSlot.CURRENT_FRAME, 'int'));
     }
 }

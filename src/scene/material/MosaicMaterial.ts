@@ -14,8 +14,7 @@ export class MosaicMaterial extends BaseMaterial {
         this.mosaicSize = mosaicSize;
     }
 
-    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, transform: Transform): void {
-        this.shaderProgram.setUniform(gl, 'modelMatrix', new ShaderUniformValue(transform.getWorldMatrix()));
+    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, _transform: Transform): void {
         this.shaderProgram.setUniform(gl, 'mosaicSize', new ShaderUniformValue(this.mosaicSize));
         this.shaderProgram.setUniform(gl, 'tex', new ShaderUniformValue(TextureSlot.CURRENT_FRAME, 'int'));
     }

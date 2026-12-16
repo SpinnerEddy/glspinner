@@ -85,6 +85,10 @@ void main(void){
 - `#define`は`loadShaderFromSource`/`loadShaderFromPath`の末尾の引数`defines`で渡し、`#version`の直後に入る
 - `import x from './foo.frag'`は`vite-plugin-glsl`が先に`#include`を**ファイルパスとして**解決しようとするため、チャンクを使うシェーダーは`'./foo.frag?raw'`でimportする
 
+### ポストエフェクト用の頂点シェーダー
+
+ポストエフェクト用の`.vert` 8本（`blur`/`bright`/`compose`/`framebuffer`/`glitch`/`grayScale`/`mosaic`/`rgbShift`）は、本体が`#include "fullscreenVertex"`の1行だけ。頂点座標をそのままNDCとして出力し、`viewMatrix`/`projectionMatrix`/`modelMatrix`を使わないので、シーンのカメラに影響されない。対応する`~Material`も`modelMatrix`を送らない（第3引数は`_transform`）。新規ポストエフェクトもこの形に合わせる。
+
 ## 命名規則
 
 - **attribute**: `aXxx`接頭辞（`aPosition`, `aColor`, `aUv`, `aNormal`）
@@ -145,3 +149,4 @@ void main(void){
 
 - 2026-07-25: 「Material/Mesh Uniform受け渡し方式の統一リファクタ」（Notionタスク②）を反映。`gouraudLighting.vert`/`phongLighting.vert`が`GlobalUniforms`ブロックを採用し`mvpMatrix`個別uniformが削除されたことで、「揺れ・例外」節にあった「`GlobalUniforms`を使わない構造的な例外」を解消済みとして整理し、関連箇所（「共通テンプレート」節、「コード側の要件」節、「他ファミリーとの関係」節）を更新した。
 - 2026-12-17: `ShaderPreprocessor`の導入（`#include`/`#define`）に伴い「共通チャンクと前処理」節を追加した。
+- 2026-12-17: ポストエフェクト用の頂点シェーダーをNDC直描き（`fullscreenVertex`チャンク）に変更し、説明を追加した。

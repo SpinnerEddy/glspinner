@@ -14,8 +14,7 @@ export class ComposeMaterial extends BaseMaterial {
         this.bloomStrength = bloomStrength;
     }
 
-    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, transform: Transform): void {
-        this.shaderProgram.setUniform(gl, 'modelMatrix', new ShaderUniformValue(transform.getWorldMatrix()));
+    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, _transform: Transform): void {
         this.shaderProgram.setUniform(gl, 'bloomStrength', new ShaderUniformValue(this.bloomStrength));
         this.shaderProgram.setUniform(gl, 'tex', new ShaderUniformValue(TextureSlot.CURRENT_FRAME, 'int'));
         this.shaderProgram.setUniform(gl, 'brightTex', new ShaderUniformValue(TextureSlot.BLOOM_FRAME, 'int'));

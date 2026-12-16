@@ -20,8 +20,7 @@ export class BlurMaterial extends BaseMaterial {
         this.texResolution = texResolution;
     }
 
-    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, transform: Transform): void {
-        this.shaderProgram.setUniform(gl, 'modelMatrix', new ShaderUniformValue(transform.getWorldMatrix()));
+    setUniform(gl: WebGL2RenderingContext, _context: RendererContext, _transform: Transform): void {
         this.shaderProgram.setUniform(gl, 'blurDirection', new ShaderUniformValue(this.isVertical ? 1 : 0, 'int'));
         this.shaderProgram.setUniform(gl, 'gCoefficients', new ShaderUniformValue(this.blurCoefficients));
         this.shaderProgram.setUniform(gl, 'texResolution', new ShaderUniformValue(this.texResolution));
