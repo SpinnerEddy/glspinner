@@ -7,7 +7,7 @@ export abstract class BaseGeometry implements GeometryOperation {
     protected vertices: Float32Array;
     protected color: Float32Array;
     protected normal: Float32Array;
-    protected indices: Int16Array;
+    protected indices: Uint32Array;
 
     constructor(gl: WebGL2RenderingContext) {
         this.vao = new VertexArray(gl);
@@ -15,7 +15,7 @@ export abstract class BaseGeometry implements GeometryOperation {
         this.vertices = new Float32Array();
         this.color = new Float32Array();
         this.normal = new Float32Array();
-        this.indices = new Int16Array();
+        this.indices = new Uint32Array();
     }
 
     abstract setUpBuffers(gl: WebGL2RenderingContext, attributes: Record<string, ShaderAttribute>): void;

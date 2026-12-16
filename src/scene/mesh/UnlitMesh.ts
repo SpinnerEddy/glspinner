@@ -19,7 +19,7 @@ export class UnlitMesh extends BaseMesh {
         gl.disable(gl.CULL_FACE);
 
         this.geometry.bind();
-        gl.drawElements(gl.TRIANGLES, this.geometry.getIndexCount(), gl.UNSIGNED_SHORT, 0);
+        gl.drawElements(gl.TRIANGLES, this.geometry.getIndexCount(), gl.UNSIGNED_INT, 0);
         this.geometry.unbind();
         this.material.cleanup();
     }

@@ -16,7 +16,7 @@ export class Rectangle extends BaseGeometry {
 
         this.uv = new Float32Array([0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0]);
 
-        this.indices = new Int16Array([0, 1, 2, 0, 2, 3]);
+        this.indices = new Uint32Array([0, 1, 2, 0, 2, 3]);
     }
 
     setUpBuffers(gl: WebGL2RenderingContext, attributes: Record<string, ShaderAttribute>): void {
