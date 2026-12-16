@@ -43,3 +43,9 @@ getDepthTexture(): WebGLTexture {
 ## `~Buffer`/`~Pass`/`~Flow`との関係
 
 `RenderTargetRegistry`（`src/scene/renderer/context/RenderTargetRegistry.ts`）が`RenderTargetSlot`（`CURRENT_FRAME`, `TEMP_FRAME_BUFFER`, `PREV_FRAME`, `HALF_RES_BUFFER`, `BRIGHT_PASS_BUFFER`, `BLOOM_RENDER_TARGET`, `PINGPONG_TEMP_BUFFER`）をキーにした`~RenderTarget`のプール（`Map`）を持つ。`~Pass`（`pass.md`）・`~Flow`（`flow.md`）・`~Pipeline`（`pipeline.md`）はいずれもこのプールからスロット指定で`RenderTargetOperation`を取り出して使う疎結合設計になっている。新規に永続的なRTが必要になった場合は、直接`new RenderTarget(...)`するのではなく`RenderTargetSlot`に新しいキーを追加して`RenderTargetRegistry`経由にするのが既存の一貫した運用。
+
+## 深度アタッチメントの付け方
+
+- シーン（`OPAQUE`）は`CURRENT_FRAME`に描かれるので、深度は`CURRENT_FRAME`に`AttachmentType.DEPTH_TEXTURE`で付ける（`examples/sample.ts`参照）。付け忘れるとエラーなしで描画順どおりに重なる
+- 後段のパスは`getRenderTargetFromPool(CURRENT_FRAME)!.getDepthTexture()`で読む。フルスクリーン描画は深度を書き換えないので、ポストエフェクトを何段通してもシーンの深度が残る
+- ただし**`CURRENT_FRAME`へ書き込んでいる最中のパスは、その深度テクスチャを読めない**（同じFBOの読み書きになる）。ping-pongの都合で、有効なエフェクトの偶数番目は`CURRENT_FRAME`に書く。深度を読むパスは奇数番目（1番目など）に置く

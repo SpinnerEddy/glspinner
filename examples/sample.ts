@@ -31,7 +31,13 @@ class Sample extends GLSpinner.BaseApplication {
         
 
         const rtRegistry = this.rendererContext.getRenderTargetRegistry();
-        rtRegistry.addRenderTargetToPool(GLSpinner.RenderTargetSlot.CURRENT_FRAME, new GLSpinner.CustomRenderTarget(this.gl, [this.gl.drawingBufferWidth, this.gl.drawingBufferHeight]));
+        // シーンはCURRENT_FRAMEに描かれるため、深度はここにだけ付ける（後段のパスからも読めるようテクスチャにする）
+        rtRegistry.addRenderTargetToPool(
+            GLSpinner.RenderTargetSlot.CURRENT_FRAME,
+            new GLSpinner.CustomRenderTarget(this.gl, [this.gl.drawingBufferWidth, this.gl.drawingBufferHeight], {
+                attachments: [{ type: GLSpinner.AttachmentType.COLOR }, { type: GLSpinner.AttachmentType.DEPTH_TEXTURE }],
+            })
+        );
         rtRegistry.addRenderTargetToPool(GLSpinner.RenderTargetSlot.TEMP_FRAME_BUFFER, new GLSpinner.CustomRenderTarget(this.gl, [this.gl.drawingBufferWidth, this.gl.drawingBufferHeight]));
         rtRegistry.addRenderTargetToPool(
             GLSpinner.RenderTargetSlot.HALF_RES_BUFFER,
@@ -69,9 +75,9 @@ class Sample extends GLSpinner.BaseApplication {
         // this.shaderPassEnabledSwitch = new Map<string, boolean>();
         // this.shaderPassEnabledSwitch.set('bloom', false);
 
-        // const frameBufferOutputPass = new GLSpinner.FinalBlitShaderPass(this.gl, GLSpinner.MaterialFactory.frameBufferTextureMaterial());
-        // const finalBlitShaderPass = new GLSpinner.FinalBlitRendererFlow(frameBufferOutputPass);
-        // this.rendererFlowPipeline.addFinalBlitFlow(finalBlitShaderPass);
+        const frameBufferOutputPass = new GLSpinner.FinalBlitShaderPass(this.gl, GLSpinner.MaterialFactory.frameBufferTextureMaterial());
+        const finalBlitShaderPass = new GLSpinner.FinalBlitRendererFlow(frameBufferOutputPass);
+        this.rendererFlowPipeline.addFinalBlitFlow(finalBlitShaderPass);
 
         const boxMaterial = GLSpinner.MaterialFactory.phongMaterial();
         const box = new GLSpinner.Box(this.gl, 5, 5, 5);
@@ -84,6 +90,16 @@ class Sample extends GLSpinner.BaseApplication {
         const boxMesh = new GLSpinner.SimpleMesh(box, boxMaterial);
         this.boxNode = new GLSpinner.MeshNode(boxMesh);
         GLSpinner.SceneGraphUtility.addChild(this.baseSceneRoot, this.boxNode);
+
+        // 深度確認用: 回転する箱を貫く棒。描画順ではなく奥行きで前後が決まっていれば、箱の内側に入った部分が隠れる
+        const barMaterial = GLSpinner.MaterialFactory.phongMaterial();
+        const bar = new GLSpinner.Box(this.gl, 12, 1.5, 1.5);
+        bar.setUpBuffers(this.gl, {
+            aPosition: barMaterial.getAttribute(this.gl, 'aPosition'),
+            aColor: barMaterial.getAttribute(this.gl, 'aColor'),
+            aNormal: barMaterial.getAttribute(this.gl, 'aNormal'),
+        });
+        GLSpinner.SceneGraphUtility.addChild(this.baseSceneRoot, new GLSpinner.MeshNode(new GLSpinner.SimpleMesh(bar, barMaterial)));
 
         const directionalLight = GLSpinner.LightFactory.light(new GLSpinner.Color(0.1, 0.3, 0.8), 1.0);
         const directionalLightNode = new GLSpinner.DirectionalLightNode(directionalLight);
