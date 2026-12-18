@@ -22,7 +22,7 @@
 
 ## `Transform`（周辺クラス）
 
-`Transform`（`src/scene/transform/Transform.ts`）は`SceneNode`が1つずつ保持する位置・回転・スケールと、それらから導出するワールド行列を管理する。`update(isParentChanged)`は各ノードで`this.transform.updateMatrix(親のワールド行列, isParentChanged)`を呼び、戻り値（ワールド行列を再計算したか）を子の`update()`へ渡す。再計算するのは、自身の`setPosition`/`setScale`/`setRotation`が呼ばれたとき（`isRequiredRecalculation`、ローカル行列も作り直す）と、親が再計算したとき（`isParentChanged`、ワールド行列だけ作り直す）。親の付け替え時は`SceneNode.setParent()`が`requireRecalculation()`を呼ぶ。Three.jsの`updateMatrixWorld(force)`と同じ考え方で、**親から再帰的に`update()`されることが前提**（子の`update()`だけを単独で呼んでも、親の変化は伝わらない）。そのため`MeshNode`/`TextMeshNode`も子へ`update()`を中継する。`Transform`は`getXxx()`/`setXxx()`のメソッド形式のアクセサを使う（`vector-matrix.md`で触れた`Vector2`等のアクセサ形式とは異なる。`general.md`「未解決・揺れがある事項」6番参照）。
+`Transform`（`src/scene/transform/Transform.ts`）は`SceneNode`が1つずつ保持する位置・回転・スケールと、それらから導出するワールド行列を管理する。`SceneNode.update()`は`private`な`updateTransform(isParentChanged)`を呼び、そこで`this.transform.updateMatrix(親のワールド行列, isParentChanged)`の戻り値（ワールド行列を再計算したか）を子の`updateTransform()`へ渡しながら子孫を再帰的にたどる。再計算するのは、自身の`setPosition`/`setScale`/`setRotation`が呼ばれたとき（`isRequiredRecalculation`、ローカル行列も作り直す）と、親が再計算したとき（`isParentChanged`、ワールド行列だけ作り直す）。親の付け替え時は`SceneNode.setParent()`が`requireRecalculation()`を呼ぶ。Three.jsの`updateMatrixWorld(force)`と同じ考え方で、**親から再帰的に`update()`されることが前提**（子の`update()`だけを単独で呼んでも、親の変化は伝わらない）。この処理は`SceneNode`に1か所だけあり、具象ノードは`update()`を持たない。`Transform`は`getXxx()`/`setXxx()`のメソッド形式のアクセサを使う（`vector-matrix.md`で触れた`Vector2`等のアクセサ形式とは異なる。`general.md`「未解決・揺れがある事項」6番参照）。
 
 ## `Camera`（周辺クラス、シーングラフには属さない）
 
@@ -46,12 +46,12 @@ export abstract class SceneNode {
     public shouldDraw(rendererContext: RendererContext): boolean { ... }
     private setParent(parent: SceneNode | undefined): void { ... }
 
-    public abstract update(isParentChanged?: boolean): void;
+    public update(): void { ... }  // 自分と子孫のTransformを更新する（具象クラスでは実装しない）
     public abstract draw(gl: WebGL2RenderingContext, context: RendererContext): void;
 }
 ```
 
-親子操作（`addChild`/`removeChild`/`setParent`）・ID生成（`SceneGraphNodeIdGenerator.generateId(className.name)`をコンストラクタで自動呼び出し）・`shouldDraw()`（`RenderTag`とアクティブタグの突き合わせ）はここに共通実装がある。具象クラスが書くのは`update()`（`updateMatrix(親のワールド行列, isParentChanged)`の結果を子へ渡すのが定型）と`draw()`のみ。
+親子操作（`addChild`/`removeChild`/`setParent`）・ID生成（`SceneGraphNodeIdGenerator.generateId(className.name)`をコンストラクタで自動呼び出し）・`shouldDraw()`（`RenderTag`とアクティブタグの突き合わせ）はここに共通実装がある。`update()`（Transformの更新と子孫への再帰）もここに共通実装がある。具象クラスが書くのは`draw()`のみ。
 
 ## `SceneNode.ts`自体の等価比較演算子について
 

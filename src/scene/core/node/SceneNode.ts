@@ -70,7 +70,18 @@ export abstract class SceneNode {
         }
     }
 
-    // isParentChangedは親が今回ワールド行列を再計算したかどうか。親から子へ順に伝える
-    public abstract update(isParentChanged?: boolean): void;
+    public update(): void {
+        this.updateTransform(false);
+    }
+
+    // isParentChangedは、親がこのフレームでワールド行列を作り直したかどうか
+    private updateTransform(isParentChanged: boolean): void {
+        const isChanged = this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix(), isParentChanged);
+
+        for (const child of this.children) {
+            child.updateTransform(isChanged);
+        }
+    }
+
     public abstract draw(gl: WebGL2RenderingContext, context: RendererContext): void;
 }
