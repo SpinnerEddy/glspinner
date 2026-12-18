@@ -29,38 +29,26 @@ export class ShaderUniform {
                 this.gl.uniform1iv(this.location, value as Int32Array);
                 break;
             case '2f':
-                this.gl.uniform2f(this.location, value as number[][0], value as number[][1]);
-                break;
             case '2fv':
                 this.gl.uniform2fv(this.location, value as Float32Array);
                 break;
             case '2i':
-                this.gl.uniform2i(this.location, value as number[][0], value as number[][1]);
-                break;
             case '2iv':
                 this.gl.uniform2iv(this.location, value as Int32Array);
                 break;
             case '3f':
-                this.gl.uniform3f(this.location, value as number[][0], value as number[][1], value as number[][2]);
-                break;
             case '3fv':
                 this.gl.uniform3fv(this.location, value as Float32Array);
                 break;
             case '3i':
-                this.gl.uniform3i(this.location, value as number[][0], value as number[][1], value as number[][2]);
-                break;
             case '3iv':
                 this.gl.uniform3iv(this.location, value as Int32Array);
                 break;
             case '4f':
-                this.gl.uniform4f(this.location, value as number[][0], value as number[][1], value as number[][2], value as number[][3]);
-                break;
             case '4fv':
                 this.gl.uniform4fv(this.location, value as Float32Array);
                 break;
             case '4i':
-                this.gl.uniform4i(this.location, value as number[][0], value as number[][1], value as number[][2], value as number[][3]);
-                break;
             case '4iv':
                 this.gl.uniform4iv(this.location, value as Int32Array);
                 break;
