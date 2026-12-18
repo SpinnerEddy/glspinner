@@ -175,7 +175,7 @@ export class Box extends BaseGeometry {
 
         this.vertices = new Float32Array(pos);
         this.color = new Float32Array(col);
-        this.indices = new Int16Array(indices);
+        this.indices = new Uint32Array(indices);
         this.normal = new Float32Array(normals);
         this.uv = new Float32Array(uv);
     }

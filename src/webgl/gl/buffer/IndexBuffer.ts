@@ -1,9 +1,9 @@
 import { BaseBuffer } from './BaseBuffer';
 
 export class IndexBuffer extends BaseBuffer {
-    private indices: Int16Array;
+    private indices: Uint32Array;
 
-    constructor(gl: WebGL2RenderingContext, indices: Int16Array) {
+    constructor(gl: WebGL2RenderingContext, indices: Uint32Array) {
         super(gl);
         this.indices = indices;
     }

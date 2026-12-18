@@ -18,14 +18,14 @@ export abstract class BaseGeometry implements GeometryOperation {
     protected vertices: Float32Array;
     protected color: Float32Array;
     protected normal: Float32Array;
-    protected indices: Int16Array;
+    protected indices: Uint32Array;
 
     constructor(gl) {
         this.vao = new VertexArray(gl);
         this.vertices = new Float32Array;
         this.color = new Float32Array;
         this.normal = new Float32Array;
-        this.indices = new Int16Array;
+        this.indices = new Uint32Array;
     }
 
     abstract setUpBuffers(gl, attributes: Record<string, ShaderAttribute>): void;
@@ -38,6 +38,8 @@ export abstract class BaseGeometry implements GeometryOperation {
 ```
 
 `VertexArray`（`buffer.md`で触れた「`BufferOperation`ファミリー外」のクラス）の保持と、頂点/色/法線/インデックス配列の型付き配列としての初期化（`new Float32Array`のように引数なしで呼ぶ書き方に注意。空配列の意）を共通化している。`bind()`/`unbind()`/`getIndexCount()`/`dispose()`は`vao`への委譲のみ。`setUpBuffers()`だけが具象クラスの責務。
+
+インデックスは`Uint32Array`で持ち、各`~Mesh.draw()`は`gl.drawElements(..., gl.UNSIGNED_INT, 0)`で描く。この2つの型は必ず揃える（ずれるとエラーなしで形が崩れる）。WebGL2では`UNSIGNED_INT`のインデックスは標準機能で、拡張の有効化は不要。
 
 ## 具象クラスの実装パターン
 

@@ -23,7 +23,7 @@ export class TextMesh extends BaseMesh {
         gl.disable(gl.DEPTH_TEST);
 
         this.geometry.bind();
-        gl.drawElements(gl.TRIANGLES, this.geometry.getIndexCount(), gl.UNSIGNED_SHORT, 0);
+        gl.drawElements(gl.TRIANGLES, this.geometry.getIndexCount(), gl.UNSIGNED_INT, 0);
         this.geometry.unbind();
         this.material.cleanup();
     }

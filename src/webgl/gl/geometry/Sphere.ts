@@ -49,7 +49,7 @@ export class Sphere extends BaseGeometry {
 
         this.color = new Float32Array(col);
 
-        this.indices = new Int16Array(indices);
+        this.indices = new Uint32Array(indices);
 
         this.normal = new Float32Array(normals);
     }

@@ -64,7 +64,7 @@ export class TextQuad extends BaseGeometry {
 
         this.vertices = new Float32Array(vertices);
         this.color = new Float32Array(colors);
-        this.indices = new Int16Array(indices);
+        this.indices = new Uint32Array(indices);
         this.normal = new Float32Array(normals);
         this.uv = new Float32Array(uvs);
 

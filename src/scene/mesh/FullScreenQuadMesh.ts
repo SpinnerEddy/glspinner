@@ -15,7 +15,7 @@ export class FullScreenQuadMesh extends BaseMesh {
 
     draw(gl: WebGL2RenderingContext): void {
         this.geometry.bind();
-        gl.drawElements(gl.TRIANGLES, this.geometry.getIndexCount(), gl.UNSIGNED_SHORT, 0);
+        gl.drawElements(gl.TRIANGLES, this.geometry.getIndexCount(), gl.UNSIGNED_INT, 0);
         this.geometry.unbind();
     }
 }
