@@ -2,6 +2,10 @@ import { RendererContext } from '../../renderer/RendererContext';
 import { SceneNode } from './SceneNode';
 
 export class EmptyNode extends SceneNode {
+    public update(): void {
+        this.updateTransform();
+    }
+
     public draw(gl: WebGL2RenderingContext, context: RendererContext): void {
         for (const child of this.children) {
             child.draw(gl, context);

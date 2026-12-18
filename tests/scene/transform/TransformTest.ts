@@ -89,7 +89,10 @@ test('ワールド行列を作り直したときだけtrueを返す', () => {
     transform.setPosition(new Vector3(1, 0, 0));
     expect(transform.updateMatrix()).toBe(true);
     expect(transform.updateMatrix()).toBe(false);
-    expect(transform.updateMatrix(undefined, true)).toBe(true);
+
+    transform.markParentChanged();
+    expect(transform.updateMatrix()).toBe(true);
+    expect(transform.updateMatrix()).toBe(false);
 });
 
 test('何も変わらなければワールド行列を再計算しない', () => {

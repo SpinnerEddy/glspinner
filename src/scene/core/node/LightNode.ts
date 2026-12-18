@@ -11,6 +11,10 @@ export abstract class LightNode extends SceneNode {
         this.light = light;
     }
 
+    update(): void {
+        this.updateTransform();
+    }
+
     draw(gl: WebGL2RenderingContext, context: RendererContext): void {
         for (const child of this.children) {
             child.draw(gl, context);

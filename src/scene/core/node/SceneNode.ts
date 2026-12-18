@@ -63,25 +63,25 @@ export abstract class SceneNode {
 
         this.parent = parent;
         // 親が替わるとワールド行列の前提が変わるため、次のupdate()で必ず再計算させる
-        this.transform.requireRecalculation();
+        this.transform.markParentChanged();
 
         if (parent !== undefined && !parent.children.includes(this)) {
             parent.children.push(this);
         }
     }
 
-    public update(): void {
-        this.updateTransform(false);
-    }
-
-    // isParentChangedは、親がこのフレームでワールド行列を作り直したかどうか
-    private updateTransform(isParentChanged: boolean): void {
-        const isChanged = this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix(), isParentChanged);
+    // 自分のワールド行列を更新し、子のupdate()を呼ぶ。各ノードのupdate()から呼ぶ
+    protected updateTransform(): void {
+        const isChanged = this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix());
 
         for (const child of this.children) {
-            child.updateTransform(isChanged);
+            if (isChanged) {
+                child.transform.markParentChanged();
+            }
+            child.update();
         }
     }
 
+    public abstract update(): void;
     public abstract draw(gl: WebGL2RenderingContext, context: RendererContext): void;
 }

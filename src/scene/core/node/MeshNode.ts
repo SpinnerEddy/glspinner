@@ -12,6 +12,10 @@ export class MeshNode extends SceneNode {
         this.renderTag = RenderTagConstants.OPAQUE;
     }
 
+    public update(): void {
+        this.updateTransform();
+    }
+
     public draw(gl: WebGL2RenderingContext, context: RendererContext): void {
         this.mesh.useMaterial(gl, context);
         this.mesh.updateUniforms(gl, context, this.transform);

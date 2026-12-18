@@ -12,6 +12,10 @@ export class TextMeshNode extends SceneNode {
         this.renderTag = RenderTagConstants.OVERLAY;
     }
 
+    public update(): void {
+        this.updateTransform();
+    }
+
     public draw(gl: WebGL2RenderingContext, context: RendererContext): void {
         this.mesh.useMaterial(gl, context);
         this.mesh.updateUniforms(gl, context, this.transform);
