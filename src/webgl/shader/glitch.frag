@@ -4,12 +4,7 @@ precision highp float;
 in vec4 vColor;
 in vec2 vUv;
 
-layout(std140) uniform GlobalUniforms { // binding = 0 を削除
-    mat4 viewMatrix;
-    mat4 projectionMatrix;
-    float time;
-    vec2 resolution;
-};
+#include "globals"
 
 uniform sampler2D tex;
 uniform float glitchCoef;

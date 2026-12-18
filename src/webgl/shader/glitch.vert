@@ -1,11 +1,6 @@
 #version 300 es
 
-layout(std140) uniform GlobalUniforms { // binding = 0 を削除
-    mat4 viewMatrix;
-    mat4 projectionMatrix;
-    float time;
-    vec2 resolution;
-};
+#include "globals"
 
 in vec3 aPosition;
 in vec4 aColor;
