@@ -59,6 +59,7 @@ export * from './webgl/gl/geometry/BaseGeometry';
 export * from './webgl/gl/geometry/GeometryOperation';
 
 // Texture
+export * from './webgl/gl/texture/DataTexture';
 export * from './webgl/gl/texture/Texture2D';
 export * from './webgl/gl/texture/TextureLoader';
 export * from './webgl/gl/texture/TextureOperation';
