@@ -12,11 +12,7 @@ export abstract class LightNode extends SceneNode {
     }
 
     update(): void {
-        this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix());
-
-        for (const child of this.children) {
-            child.update();
-        }
+        this.updateTransform();
     }
 
     draw(gl: WebGL2RenderingContext, context: RendererContext): void {

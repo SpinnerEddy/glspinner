@@ -22,7 +22,7 @@
 
 ## `Transform`（周辺クラス）
 
-`Transform`（`src/scene/transform/Transform.ts`）は`SceneNode`が1つずつ保持する位置・回転・スケールと、それらから導出するワールド行列を管理する。`update()`は各ノードで`this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix())`を呼び、親のワールド行列を使って自身のワールド行列を再計算する。`isRequiredRecalculation`フラグで無駄な行列計算をスキップする（`setPosition`/`setScale`/`setRotation`のいずれかが呼ばれたときのみ再計算）。`Transform`は`getXxx()`/`setXxx()`のメソッド形式のアクセサを使う（`vector-matrix.md`で触れた`Vector2`等のアクセサ形式とは異なる。`general.md`「未解決・揺れがある事項」6番参照）。
+`Transform`（`src/scene/transform/Transform.ts`）は`SceneNode`が1つずつ保持する位置・回転・スケールと、それらから導出するワールド行列を管理する。各ノードの`update()`は`SceneNode`の`protected`な`updateTransform()`を呼ぶ。`updateTransform()`は`this.transform.updateMatrix(親のワールド行列)`で自分のワールド行列を更新し、作り直した場合は子の`Transform`に`markParentChanged()`で印を付けてから、子の`update()`を呼ぶ。再計算するのは、自身の`setPosition`/`setScale`/`setRotation`が呼ばれたとき（`isRequiredRecalculation`、ローカル行列も作り直す）と、親が再計算したとき（`isParentChanged`、ワールド行列だけ作り直す）。親の付け替え時も`SceneNode.setParent()`が`markParentChanged()`を呼ぶ。Three.jsの`updateMatrixWorld(force)`と同じ考え方で、**親から再帰的に`update()`されることが前提**（子の`update()`だけを単独で呼んでも、親の変化は伝わらない）。各ノードの`update()`で`this.updateTransform()`を呼び忘れると、そのノード以下が更新されない。`Transform`は`getXxx()`/`setXxx()`のメソッド形式のアクセサを使う（`vector-matrix.md`で触れた`Vector2`等のアクセサ形式とは異なる。`general.md`「未解決・揺れがある事項」6番参照）。
 
 ## `Camera`（周辺クラス、シーングラフには属さない）
 
@@ -46,12 +46,14 @@ export abstract class SceneNode {
     public shouldDraw(rendererContext: RendererContext): boolean { ... }
     private setParent(parent: SceneNode | undefined): void { ... }
 
+    protected updateTransform(): void { ... }  // 自分のTransformを更新し、子のupdate()を呼ぶ
+
     public abstract update(): void;
     public abstract draw(gl: WebGL2RenderingContext, context: RendererContext): void;
 }
 ```
 
-親子操作（`addChild`/`removeChild`/`setParent`）・ID生成（`SceneGraphNodeIdGenerator.generateId(className.name)`をコンストラクタで自動呼び出し）・`shouldDraw()`（`RenderTag`とアクティブタグの突き合わせ）はここに共通実装がある。具象クラスが書くのは`update()`（`this.transform.updateMatrix(親のワールド行列)`が定型）と`draw()`のみ。
+親子操作（`addChild`/`removeChild`/`setParent`）・ID生成（`SceneGraphNodeIdGenerator.generateId(className.name)`をコンストラクタで自動呼び出し）・`shouldDraw()`（`RenderTag`とアクティブタグの突き合わせ）はここに共通実装がある。具象クラスが書くのは`update()`（`this.updateTransform()`を呼ぶのが定型）と`draw()`のみ。
 
 ## `SceneNode.ts`自体の等価比較演算子について
 
