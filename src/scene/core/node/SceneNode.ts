@@ -62,12 +62,15 @@ export abstract class SceneNode {
         }
 
         this.parent = parent;
+        // 親が替わるとワールド行列の前提が変わるため、次のupdate()で必ず再計算させる
+        this.transform.requireRecalculation();
 
         if (parent !== undefined && !parent.children.includes(this)) {
             parent.children.push(this);
         }
     }
 
-    public abstract update(): void;
+    // isParentChangedは親が今回ワールド行列を再計算したかどうか。親から子へ順に伝える
+    public abstract update(isParentChanged?: boolean): void;
     public abstract draw(gl: WebGL2RenderingContext, context: RendererContext): void;
 }

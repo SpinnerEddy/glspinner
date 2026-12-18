@@ -14,10 +14,6 @@ export class Transform {
     private worldMatrix: Matrix44;
     private isRequiredRecalculation: boolean;
 
-    private worldVersion: number;
-    private lastParent: Transform | undefined;
-    private lastParentVersion: number;
-
     constructor() {
         this.position = new Vector3(0, 0, 0);
         this.scale = new Vector3(1, 1, 1);
@@ -27,26 +23,24 @@ export class Transform {
         this.worldMatrix = MatrixCalculator.identity44();
 
         this.isRequiredRecalculation = false;
-
-        this.worldVersion = 0;
-        this.lastParent = undefined;
-        this.lastParentVersion = 0;
     }
 
-    updateMatrix(parent: Transform | undefined = undefined): void {
-        const parentVersion = parent?.worldVersion ?? 0;
-        const isParentChanged = this.lastParent !== parent || this.lastParentVersion !== parentVersion;
-        if (!this.isRequiredRecalculation && !isParentChanged) return;
+    // 戻り値はワールド行列を再計算したかどうか。呼び出し側はこれを子のisParentChangedとして渡す
+    updateMatrix(parentMatrix: Matrix44 | undefined = undefined, isParentChanged: boolean = false): boolean {
+        if (!this.isRequiredRecalculation && !isParentChanged) return false;
 
+        // 親だけが変わった場合、ローカル行列は前回のものをそのまま使える
         if (this.isRequiredRecalculation) {
             this.calculateLocalMatrix();
         }
-        this.calculateWorldMatrix(parent?.worldMatrix);
+        this.calculateWorldMatrix(parentMatrix);
 
         this.isRequiredRecalculation = false;
-        this.lastParent = parent;
-        this.lastParentVersion = parentVersion;
-        this.worldVersion++;
+        return true;
+    }
+
+    requireRecalculation(): void {
+        this.isRequiredRecalculation = true;
     }
 
     getWorldMatrix(): Matrix44 {

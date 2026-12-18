@@ -1,6 +1,9 @@
 import { Vector3 } from '../../../src/math/vector/Vector3';
 import { QuaternionCalculator } from '../../../src/math/QuaternionCalculator';
 import { GroupNode } from '../../../src/scene/core/node/GroupNode';
+import { MeshNode } from '../../../src/scene/core/node/MeshNode';
+import { BaseMesh } from '../../../src/scene/mesh/BaseMesh';
+import { Transform } from '../../../src/scene/transform/Transform';
 
 function createParentAndChild(): { parent: GroupNode; child: GroupNode } {
     const parent = new GroupNode();
@@ -11,7 +14,7 @@ function createParentAndChild(): { parent: GroupNode; child: GroupNode } {
     return { parent, child };
 }
 
-function expectWorldPosition(node: GroupNode, x: number, y: number, z: number): void {
+function expectWorldPosition(node: GroupNode | MeshNode, x: number, y: number, z: number): void {
     const position = node.getTransform().getWorldPosition();
     expect(position.x).toBeCloseTo(x);
     expect(position.y).toBeCloseTo(y);
@@ -64,6 +67,29 @@ test('親を付け替えたとき新しい親に追従する', () => {
     child.update();
     expectWorldPosition(child, 1, 0, 0);
     expect(parent.getChildren().length).toBe(0);
+});
+
+test('Meshノードの子にも伝わる', () => {
+    const parent = new MeshNode({} as BaseMesh);
+    const child = new MeshNode({} as BaseMesh);
+    parent.addChild(child);
+    child.getTransform().setPosition(new Vector3(1, 0, 0));
+    parent.update();
+
+    parent.getTransform().setPosition(new Vector3(0, 2, 0));
+    parent.update();
+
+    expectWorldPosition(child, 1, 2, 0);
+});
+
+test('ワールド行列を作り直したときだけtrueを返す', () => {
+    const transform = new Transform();
+    expect(transform.updateMatrix()).toBe(false);
+
+    transform.setPosition(new Vector3(1, 0, 0));
+    expect(transform.updateMatrix()).toBe(true);
+    expect(transform.updateMatrix()).toBe(false);
+    expect(transform.updateMatrix(undefined, true)).toBe(true);
 });
 
 test('何も変わらなければワールド行列を再計算しない', () => {

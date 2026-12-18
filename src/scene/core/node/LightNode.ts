@@ -11,11 +11,11 @@ export abstract class LightNode extends SceneNode {
         this.light = light;
     }
 
-    update(): void {
-        this.transform.updateMatrix(this.parent?.getTransform());
+    update(isParentChanged: boolean = false): void {
+        const isChanged = this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix(), isParentChanged);
 
         for (const child of this.children) {
-            child.update();
+            child.update(isChanged);
         }
     }
 

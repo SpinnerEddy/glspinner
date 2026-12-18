@@ -12,8 +12,12 @@ export class MeshNode extends SceneNode {
         this.renderTag = RenderTagConstants.OPAQUE;
     }
 
-    public update(): void {
-        this.transform.updateMatrix(this.parent?.getTransform());
+    public update(isParentChanged: boolean = false): void {
+        const isChanged = this.transform.updateMatrix(this.parent?.getTransform().getWorldMatrix(), isParentChanged);
+
+        for (const child of this.children) {
+            child.update(isChanged);
+        }
     }
 
     public draw(gl: WebGL2RenderingContext, context: RendererContext): void {
